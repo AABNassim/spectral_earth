@@ -1,188 +1,168 @@
-# Spectral Earth
+# SpectralEarth: Training Hyperspectral Foundation Models at Scale
 
-This repository contains the code associated with the paper: [SpectralEarth: Training Hyperspectral Foundation Models at Scale](https://arxiv.org/abs/2408.08447).
+Nassim Ait Ali Braham, Conrad M. Albrecht, Julien Mairal, Jocelyn Chanussot, Yi Wang, Xiao Xiang Zhu
 
-> **Note:** The codebase is based on [ashleve/lightning-hydra-template](https://github.com/ashleve/lightning-hydra-template).
+[IEEE JSTARS 2025](https://doi.org/10.1109/JSTARS.2025.3581451) · [arXiv](https://arxiv.org/abs/2408.08447) · [Dataset](https://geoservice.dlr.de/web/datasets/enmap_spectralearth) · [Models on Hugging Face](https://huggingface.co/aabnassim/spectral-earth-checkpoints)
 
-## Overview
+![False-color composites of EnMAP patches from SpectralEarth](spectral_earth_dataset.png)
 
-The project focuses on pre-training hyperspectral models using data from the EnMAP mission. These models are fine-tuned on several crop-type/land-cover/tree-species classification downstream tasks.
-![Spectral Earth Dataset Overview](spectral_earth_dataset.png)
+SpectralEarth contains 538,974 hyperspectral image patches from 11,636 EnMAP scenes.
+We pretrain ResNet-50 and Vision Transformers on this dataset using MoCo-v2, DINO and MAE.
 
-*Figure: Overview of the Spectral Earth dataset.*
+<a id="pretrained-model-card"></a>
 
-## Pre-training Dataset
+## Pretrained models
 
-The Spectral Earth dataset is a large-scale hyperspectral dataset collected from the EnMAP (Environmental Mapping and Analysis Program) satellite mission. It covers diverse geographic regions with about 3.3TB of hyperspectral imagery.
+Each backbone includes a [spectral adapter](src/backbones/spectral_adapter.py). Three 1D convolutions and average pooling map the 202 EnMAP bands to 128 features per pixel.
 
-![Spectral Earth Dataset Overview](spectral_earth_map.png)
+| Backbone       | Parameters |          MoCo-v2 |             DINO |                MAE |
+| :------------- | ---------: | ---------------: | ---------------: | -----------------: |
+| Spec. RN50     |      24.2M | [97 MB][rn-moco] | [97 MB][rn-dino] |                    |
+| Spec. ViT-Tiny |       6.0M |                  |                  | [25 MB][spec-tiny] |
+| Spec. ViT-S    |      22.5M |  [90 MB][s-moco] |  [90 MB][s-dino] |     [90 MB][s-mae] |
+| Spec. ViT-B    |      87.5M |                  |                  |    [350 MB][b-mae] |
+| Spec. ViT-L    |     305.5M |                  |                  |   [1.22 GB][l-mae] |
+| Spec. ViT-H    |     633.7M |                  |                  |   [2.53 GB][h-mae] |
 
-*Figure: Geographical Distribution of SpectralEarth.*
+[rn-moco]: https://huggingface.co/aabnassim/spectral-earth-checkpoints/resolve/main/spec_rn50/moco.pth
+[rn-dino]: https://huggingface.co/aabnassim/spectral-earth-checkpoints/resolve/main/spec_rn50/dino.pth
+[spec-tiny]: https://huggingface.co/aabnassim/spectral-earth-checkpoints/resolve/main/spec_vit_tiny/mae.pth
+[s-moco]: https://huggingface.co/aabnassim/spectral-earth-checkpoints/resolve/main/spec_vit_s/moco.pth
+[s-dino]: https://huggingface.co/aabnassim/spectral-earth-checkpoints/resolve/main/spec_vit_s/dino.pth
+[s-mae]: https://huggingface.co/aabnassim/spectral-earth-checkpoints/resolve/main/spec_vit_s/mae.pth
+[b-mae]: https://huggingface.co/aabnassim/spectral-earth-checkpoints/resolve/main/spec_vit_b/mae.pth
+[l-mae]: https://huggingface.co/aabnassim/spectral-earth-checkpoints/resolve/main/spec_vit_l/mae.pth
+[h-mae]: https://huggingface.co/aabnassim/spectral-earth-checkpoints/resolve/main/spec_vit_h/mae.pth
 
-The dataset can be accessed and downloaded from the [DLR GeoService Portal](https://geoservice.dlr.de/web/datasets/enmap_spectralearth) after creating an account.
-
-
-## Downstream Tasks
-
-We evaluate our pretrained models on a diverse set of downstream tasks including classification, segmentation, and regression:
-
-- **EnMAP-CDL** (Crop Type Segmentation – USA): Based on the [USDA Cropland Data Layer](https://www.nass.usda.gov/Research_and_Science/Cropland/SARS1a.php). 14 crop classes.
-- **EnMAP-CORINE** (Land Cover Classification – Europe): Multi-label classification from the [CORINE Land Cover Map](https://land.copernicus.eu/pan-european/corine-land-cover), aggregated to 19 classes following the BigEarthNet taxonomy.
-- **EnMAP-NLCD** (Land Cover Segmentation – USA): Pixel-wise segmentation based on the [National Land Cover Database (NLCD)](https://www.mrlc.gov/), with 15 classes.
-- **EnMAP-EuroCrops** (Crop Type Segmentation – Europe): Based on the [EuroCrops dataset](https://github.com/Agri-Hub/EuroCrops), 15 classes.
-- **EnMAP-BDForet** (Tree Species Segmentation – France): Segmentation of 12 tree species from the [IGN BDForêt V2 dataset](https://inventaire-forestier.ign.fr/spip.php?article646).
-- **EnMAP-TreeMap** (Tree Species Segmentation – USA): Mapping of dominant tree species groups from the [US TreeMap dataset](https://www.fs.usda.gov/nrs/tools/treemap).
-- **EnMAP-BNETD** (Land Cover Segmentation – Ivory Coast): Based on the [BNETD Land Cover Map](https://africageoportal.maps.arcgis.com/apps/webappviewer/index.html?id=88c2493e722546c09c2a0a8b394c4454), with 10 classes.
-- **DESIS-CDL / EO-1-CDL** (Crop Type Segmentation – USA): Cross-sensor benchmarks on DESIS and Hyperion EO-1 imagery.
-- **Hyperview** (Soil Property Regression – Intuition-1 Satellite): Evaluation on the [Hyperview Challenge](https://paperswithcode.com/dataset/hyperview).
-
----
-
-![Downstream Tasks Overview](downstream_tasks_overview.png)
-
-*Figure: Overview of downstream tasks provided in SpectralEarth.*
-
-
-## Pretrained Models
-
-Pretrained models are available for download [here](https://syncandshare.desy.de/index.php/s/Po5bTPipz6EEHx3).
-
-## Pretrained Model Card
-
-| Model Name       | Pretraining Algorithm(s) | Params  |
-|------------------|--------------------------|---------|
-| Spec. RN50       | MoCo-V2, DINO            | ~23M    |
-| Spec. ViT-S      | MoCo-V2, DINO, MAE       | ~22M    |
-| Spec. ViT-B      | MAE                      | ~86M    |
-| Spec. ViT-L      | MAE                      | ~304M   |
-| Spec. ViT-H      | MAE                      | ~630M   |
-| Spec. ViT-g      | MAE                      | ~1.8B   |
-
-## Installation
-
-To set up the environment and install the required dependencies, please follow these steps:
-
-1. **Clone the repository:**
-
-   ```bash
-   git clone https://github.com/yourusername/spectral-earth.git
-   cd spectral-earth
-   ```
-
-2. **Install the required packages:**
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-
-
-## Directory Structure
-
-```
-spectral-earth/
-├── data/                   
-│   ├── splits/                 # Train/val/test split files
-│   └── statistics/             # Dataset statistics for normalization
-├── src/                        # Source code
-│   ├── backbones/              # Backbone network definitions
-│   │   ├── spec_resnet.py      # ResNet-based backbone 
-│   │   ├── spec_vit.py         # Vision Transformer-based backbone
-│   │   └── spectral_adapter.py # Adapter module for spectral feature extraction
-│   │   └── registery.py        # A registery to add new models
-│   ├── datamodules/            # Data module definitions 
-│   │   ├── enmap_cdl_nlcd.py   # Data module for CDL and NLCD datasets
-│   │   └── ...
-│   │   └── spectral_earth.py   # Data Module for the pre-training dataset
-│   ├── datasets/               # Dataset classes
-│   │   ├── enmap_cdl_nlcd.py   # Dataset class for CDL and NLCD datasets
-│   │   └── ...
-│   │   └── spectral_earth.py   # Pre-training dataset class
-│   ├── models/                 # Lightning models
-│   │   ├── multilabel_classification_module.py  # Multilabel classification module
-│   │   └── semantic_segmentation_module.py  # Semantic segmentation module
-│   │   └── regression_module.py             # Regression module
-│   │   └── mae_module.py                    # Masked autoencoders module for pre-training
-│   │   └── moco_module.py                   # MoCo-V2 module for pre-training
-│   │   └── dino_module.py                   # DINO module for pre-training
-│   └── transforms/             # Data transformation functions
-│       └── normalize.py        # Normalization transforms
-├── requirements.txt            # Required Python packages
-
-```
-
-
-## Running Experiments with Hydra
-
-This repository uses [Hydra](https://hydra.cc/) for configuration management. The code is organized with separate configuration files for different tasks (e.g., pretraining, downstream classification/segmentation, etc.), and you can override any parameter from the command line.
-
-### Configurations
-
-The repository contains configuration files organized into groups. For example:
-
-- **Pretraining with MoCo:**  
-  The base configuration is located at `experiment/pretrain/moco/base.yaml`. Experiment-specific overrides are provided in files such as:
-  - `experiment/pretrain/moco/spec_resnet50.yaml`
-  - `experiment/pretrain/moco/spec_vit_small.yaml`
-
-- **Downstream Tasks:**  
-  Downstream tasks (e.g., classification and segmentation) have their own configuration directories (e.g., `experiment/downstream/cdl/`, etc.).
-
-All configuration files follow the [Hydra configuration structure](https://hydra.cc/docs/intro/), allowing to mix and match defaults and override specific parameters.
-
-### Running the Code
-
-To run training, simply call the main training script and specify the configuration file using the `--config-name` option. For example, to start a pretraining experiment with the `spec_resnet50` backbone, run:
+## Feature extraction with Spec. ViT-S (MAE)
 
 ```bash
-python src/train.py --multirun --config-name=pretrain experiment=pretrain/moco/spec_rn50.yaml
+git clone https://github.com/AABNassim/spectral_earth.git
+cd spectral_earth
+pip install torch torchvision timm==1.0.14 numpy rasterio huggingface_hub
 ```
 
-### Overriding Parameters
+Run the example from the repository root. Replace `patch.tif` with the path to a SpectralEarth GeoTIFF.
 
-Hydra allows you to override any configuration parameter from the command line. For example, if you want to change the learning rate and batch size for a MoCo pretraining run, you can do:
+```python
+import numpy as np
+import rasterio
+import torch
+from huggingface_hub import hf_hub_download
+
+from src.backbones.spec_vit import SpecViTSmall
+from src.transforms.normalize import NormalizeMeanStd
+
+path = hf_hub_download(
+    "aabnassim/spectral-earth-checkpoints", "spec_vit_s/mae.pth"
+)
+model = SpecViTSmall(num_classes=0)
+model.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
+model.eval()
+
+with rasterio.open("patch.tif") as src:
+    image = torch.from_numpy(src.read(out_dtype="float32"))
+assert image.shape == (202, 128, 128)
+
+normalize = NormalizeMeanStd(
+    mean=torch.from_numpy(np.load("data/statistics/mu.npy")),
+    std=torch.from_numpy(np.load("data/statistics/sigma.npy")),
+)
+
+with torch.no_grad():
+    x = normalize(image.unsqueeze(0))
+    features, prefix = model.get_intermediate_layers(
+        x, reshape=True, norm=True, return_prefix_tokens=True
+    )[0]
+    cls_token = prefix[:, 0]
+```
+
+For a 128 × 128 patch, `features` has shape `[1, 384, 32, 32]` and `cls_token` has shape `[1, 384]`.
+
+## Dataset
+
+[SpectralEarth](https://geoservice.dlr.de/web/datasets/enmap_spectralearth) covers 415,153 locations imaged between April 2022 and April 2024, including 73,307 with repeat acquisitions.
+Each patch spans 128 × 128 pixels at 30 m resolution.
+
+![Geographic distribution of the 11,636 EnMAP scenes in SpectralEarth](spectral_earth_map.png)
+
+Following [HySpecNet-11k](https://hyspecnet.rsim.berlin/), we exclude bands 127–141 and 161–167 of the original 224-band EnMAP image (one-based) due to water vapor absorption.
+The released patches already contain the remaining 202 bands. The [wavelength table](data/enmap_bands_remapped.csv) uses zero-based indices for SpectralEarth (`idx`) and EnMAP (`original_idx`).
+
+## Downstream tasks
+
+![EnMAP patches and reference labels for land cover, crop type and tree species](downstream_tasks_overview.png)
+
+| Benchmark                                                  | Task                                  | Region        | Classes |
+| :--------------------------------------------------------- | :------------------------------------ | :------------ | ------: |
+| [EnMAP-CORINE](configs/experiment/downstream/corine)       | Multi-label land cover classification | Europe        |      19 |
+| [EnMAP-CDL](configs/experiment/downstream/cdl)             | Crop type segmentation                | USA           |      14 |
+| [EnMAP-NLCD](configs/experiment/downstream/nlcd)           | Land cover segmentation               | USA           |      15 |
+| [EnMAP-TreeMap](configs/experiment/downstream/treemap)     | Tree species segmentation             | USA           |      24 |
+| [EnMAP-BDForêt](configs/experiment/downstream/bdforet)     | Tree species segmentation             | France        |      12 |
+| [EnMAP-EuroCrops](configs/experiment/downstream/eurocrops) | Crop type segmentation                | Europe        |      15 |
+| [EnMAP-BNETD](configs/experiment/downstream/bnetd)         | Land cover segmentation               | Côte d’Ivoire |      10 |
+| [DESIS-CDL](configs/experiment/downstream/desis_cdl)       | Crop type segmentation                | USA           |      14 |
+| [EO-1-CDL](configs/experiment/downstream/eo1_cdl)          | Crop type segmentation                | USA           |      14 |
+
+We use [Hyperview](configs/experiment/downstream/hyperview) for soil property regression (P₂O₅, K, Mg and pH) from airborne hyperspectral imagery.
+
+[Dataset loaders](src/datasets) · [Train, validation and test splits](data/splits)
+
+## Training
+
+Install the training dependencies in the same environment.
 
 ```bash
-python src/train.py --multirun --config-name=pretrain experiment=pretrain/moco/spec_rn50.yaml model.lr=0.01 data.batch_size=128
+pip install -r requirements.txt hydra-colorlog lightly wandb rich
 ```
 
-This command overrides the default learning rate defined in your configuration file and sets the batch size to 128.
+Set `DATA_DIR` to the directory containing `enmap/` and the downstream datasets.
+Both examples use [four GPUs](configs/trainer/ddp.yaml). Omit `~logger` to log runs to Weights & Biases.
 
-You can override any parameter in any section of the configuration (e.g., `model`, `data`, `trainer`, etc.). For example:
+### MAE pretraining
+
+The [SpectralEarth loader](src/datasets/spectral_earth.py) groups acquisitions by location under `enmap/<location>/*.tif`.
 
 ```bash
-python src/train.py --config-name=downstream experiment=downstream/cdl/spec_rn50.yaml model.pretrained_weights=/path/to/checkpoint model.freeze_backbone=true trainer.max_epochs=50
+python src/train.py --config-name pretrain \
+    experiment=pretrain/mae/spec_vit_s \
+    paths.data_dir="$DATA_DIR" '~logger'
 ```
 
-This command runs the CDL downstream task experiment with a frozen Spec. RN50 backbone for 50 epochs.
+### Crop type segmentation on EnMAP-CDL
 
-### Hydra Launcher
+The [CDL splits](data/splits/enmap_cdl) list paths relative to `enmap_cdl/enmap/` for images and `enmap_cdl/cdl/` for labels.
 
-If you are using a cluster scheduler or need to run distributed training, you can specify a Hydra launcher. For example, if you are using a SLURM launcher, add the override:
+Set `WEIGHTS` to the path returned by `hf_hub_download` above. The default configuration freezes the backbone and trains the segmentation head.
 
 ```bash
-python src/train.py --multirun --config-name=downstream experiment=downstream/cdl/spec_rn50.yaml model.pretrained_weights=/path/to/checkpoint model.freeze_backbone=true trainer.max_epochs=50 hydra/launcher=slurm
+python src/train.py --config-name downstream \
+    experiment=downstream/cdl/spec_vit_s \
+    paths.data_dir="$DATA_DIR" \
+    protocol=frozen weight_init=mae \
+    model.pretrained_weights="$WEIGHTS" '~logger'
 ```
 
----
+For full fine-tuning, replace `protocol=frozen` with `protocol=finetune model.freeze_backbone=false`.
 
-By following these instructions, you can run and manage experiments using Hydra and override any parameters as needed from the command line.
-
+See the [MoCo-v2](configs/experiment/pretrain/moco), [DINO](configs/experiment/pretrain/dino) and [downstream](configs/experiment/downstream) configurations for other experiments.
 
 ## Citation
 
-If you use this code or the Spectral Earth dataset in your research, please cite our paper:
-
 ```bibtex
-@article{braham2024spectralearth,
-  title={SpectralEarth: Training Hyperspectral Foundation Models at Scale},
-  author={Braham, Nassim Ait Ali and Albrecht, Conrad M and Mairal, Julien and Chanussot, Jocelyn and Wang, Yi and Zhu, Xiao Xiang},
-  journal={arXiv preprint arXiv:2408.08447},
-  year={2024}
+@article{aitalibraham2025spectralearth,
+  title   = {{SpectralEarth}: Training Hyperspectral Foundation Models at Scale},
+  author  = {Ait Ali Braham, Nassim and Albrecht, Conrad M. and Mairal, Julien and
+             Chanussot, Jocelyn and Wang, Yi and Zhu, Xiao Xiang},
+  journal = {IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing},
+  year    = {2025},
+  volume  = {18},
+  pages   = {16780--16797},
+  doi     = {10.1109/JSTARS.2025.3581451}
 }
 ```
 
 ## Acknowledgements
 
-We would like to thank the the EnMAP mission team for providing the data and support throughout this project.
-
+We thank the EnMAP mission team for providing the data. The training code builds on [lightning-hydra-template](https://github.com/ashleve/lightning-hydra-template).
