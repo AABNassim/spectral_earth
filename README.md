@@ -2,7 +2,7 @@
 
 Nassim Ait Ali Braham, Conrad M. Albrecht, Julien Mairal, Jocelyn Chanussot, Yi Wang, Xiao Xiang Zhu
 
-[IEEE JSTARS 2025](https://doi.org/10.1109/JSTARS.2025.3581451) · [arXiv](https://arxiv.org/abs/2408.08447) · [Dataset](https://geoservice.dlr.de/web/datasets/enmap_spectralearth) · [Models on Hugging Face](https://huggingface.co/aabnassim/spectral-earth-checkpoints)
+[IEEE JSTARS 2025](https://doi.org/10.1109/JSTARS.2025.3581451) · [arXiv](https://arxiv.org/abs/2408.08447) · [Dataset](https://geoservice.dlr.de/web/datasets/enmap_spectralearth) · [Models on Hugging Face](https://huggingface.co/aabnassim/spectral-earth)
 
 ![False-color composites of EnMAP patches from SpectralEarth](spectral_earth_dataset.png)
 
@@ -24,15 +24,15 @@ Each backbone includes a [spectral adapter](src/backbones/spectral_adapter.py). 
 | Spec. ViT-L    |     305.5M |                  |                  |   [1.22 GB][l-mae] |
 | Spec. ViT-H    |     633.7M |                  |                  |   [2.53 GB][h-mae] |
 
-[rn-moco]: https://huggingface.co/aabnassim/spectral-earth-checkpoints/resolve/main/spec_rn50/moco.pth
-[rn-dino]: https://huggingface.co/aabnassim/spectral-earth-checkpoints/resolve/main/spec_rn50/dino.pth
-[spec-tiny]: https://huggingface.co/aabnassim/spectral-earth-checkpoints/resolve/main/spec_vit_tiny/mae.pth
-[s-moco]: https://huggingface.co/aabnassim/spectral-earth-checkpoints/resolve/main/spec_vit_s/moco.pth
-[s-dino]: https://huggingface.co/aabnassim/spectral-earth-checkpoints/resolve/main/spec_vit_s/dino.pth
-[s-mae]: https://huggingface.co/aabnassim/spectral-earth-checkpoints/resolve/main/spec_vit_s/mae.pth
-[b-mae]: https://huggingface.co/aabnassim/spectral-earth-checkpoints/resolve/main/spec_vit_b/mae.pth
-[l-mae]: https://huggingface.co/aabnassim/spectral-earth-checkpoints/resolve/main/spec_vit_l/mae.pth
-[h-mae]: https://huggingface.co/aabnassim/spectral-earth-checkpoints/resolve/main/spec_vit_h/mae.pth
+[rn-moco]: https://huggingface.co/aabnassim/spectral-earth/resolve/main/spec_rn50/moco.pth
+[rn-dino]: https://huggingface.co/aabnassim/spectral-earth/resolve/main/spec_rn50/dino.pth
+[spec-tiny]: https://huggingface.co/aabnassim/spectral-earth/resolve/main/spec_vit_tiny/mae.pth
+[s-moco]: https://huggingface.co/aabnassim/spectral-earth/resolve/main/spec_vit_s/moco.pth
+[s-dino]: https://huggingface.co/aabnassim/spectral-earth/resolve/main/spec_vit_s/dino.pth
+[s-mae]: https://huggingface.co/aabnassim/spectral-earth/resolve/main/spec_vit_s/mae.pth
+[b-mae]: https://huggingface.co/aabnassim/spectral-earth/resolve/main/spec_vit_b/mae.pth
+[l-mae]: https://huggingface.co/aabnassim/spectral-earth/resolve/main/spec_vit_l/mae.pth
+[h-mae]: https://huggingface.co/aabnassim/spectral-earth/resolve/main/spec_vit_h/mae.pth
 
 ## Feature extraction with Spec. ViT-S (MAE)
 
@@ -54,7 +54,7 @@ from src.backbones.spec_vit import SpecViTSmall
 from src.transforms.normalize import NormalizeMeanStd
 
 path = hf_hub_download(
-    "aabnassim/spectral-earth-checkpoints", "spec_vit_s/mae.pth"
+    "aabnassim/spectral-earth", "spec_vit_s/mae.pth"
 )
 model = SpecViTSmall(num_classes=0)
 model.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
