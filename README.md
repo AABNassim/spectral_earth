@@ -148,6 +148,12 @@ For full fine-tuning, replace `protocol=frozen` with `protocol=finetune model.fr
 
 See the [MoCo-v2](configs/experiment/pretrain/moco), [DINO](configs/experiment/pretrain/dino) and [downstream](configs/experiment/downstream) configurations for other experiments.
 
+## License
+
+The code and pretrained models are released under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+The SpectralEarth dataset is distributed under the [EnMAP Data License](https://www.enmap.org/data/resources/EnMAP_Data_License.pdf). For the benchmark labels, we refer to the licenses of the original datasets.
+
 ## Citation
 
 ```bibtex
